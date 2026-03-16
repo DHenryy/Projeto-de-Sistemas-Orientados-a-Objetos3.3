@@ -1,0 +1,155 @@
+import java.util.HashMap;
+import java.util.Scanner;
+
+enum SaldoTipo {
+    POSITIVO,
+    NEGATIVO
+}
+
+class Saldo {
+
+    float valor;
+    SaldoTipo tipo;
+
+    Saldo(float valor, SaldoTipo tipo) {
+        this.valor = valor;
+        this.tipo = tipo;
+    }
+
+    public String toString() {
+        if (tipo == SaldoTipo.POSITIVO) {
+            return "R$" + valor + " (positivo)";
+        } else {
+            return "R$" + valor + " (negativo)";
+        }
+    }
+}
+
+class ContaBancaria {
+
+    String nomeTitular;
+    Saldo saldoAtual;
+
+    ContaBancaria(String nomeTitular) {
+        this.nomeTitular = nomeTitular;
+        this.saldoAtual = new Saldo(0, SaldoTipo.POSITIVO);
+    }
+
+    void realizarDeposito(float valor) {
+        saldoAtual.valor += valor;
+        System.out.println("Depósito de R$" + valor + " realizado.");
+    }
+
+    void realizarSaque(float valor) {
+
+        if (saldoAtual.tipo == SaldoTipo.POSITIVO) {
+
+            if (saldoAtual.valor >= valor) {
+                saldoAtual.valor -= valor;
+                System.out.println("Saque de R$" + valor + " realizado.");
+            } else {
+                System.out.println("Saldo insuficiente.");
+            }
+
+        } else {
+            System.out.println("Conta já está com saldo negativo. Saque não permitido.");
+        }
+    }
+
+    void mostrarSaldo() {
+        System.out.println("Saldo atual da conta de " + nomeTitular + ": " + saldoAtual);
+    }
+}
+
+public class Banco {
+
+    static Scanner scanner = new Scanner(System.in);
+
+    static String lerTexto() {
+        return scanner.nextLine().trim();
+    }
+
+    static float lerValor() {
+        return Float.parseFloat(scanner.nextLine().trim());
+    }
+
+    public static void main(String[] args) {
+
+        HashMap<String, ContaBancaria> contas = new HashMap<>();
+
+        while (true) {
+
+            System.out.println("\n                MENU ");
+            System.out.println("1 - Realizar depósito");
+            System.out.println("2 - Realizar saque");
+            System.out.println("3 - Ver saldo");
+            System.out.println("4 - Sair");
+
+            String opcao = lerTexto();
+
+            switch (opcao) {
+
+                case "1":
+
+                    System.out.println("Nome do titular:");
+                    String nomeDeposito = lerTexto();
+
+                    System.out.println("Valor do depósito:");
+                    float valorDeposito = lerValor();
+
+                    ContaBancaria conta = contas.get(nomeDeposito);
+
+                    if (conta == null) {
+                        conta = new ContaBancaria(nomeDeposito);
+                        contas.put(nomeDeposito, conta);
+                    }
+
+                    conta.realizarDeposito(valorDeposito);
+                    break;
+
+                case "2":
+
+                    System.out.println("Nome do titular:");
+                    String nomeSaque = lerTexto();
+
+                    ContaBancaria contaSaque = contas.get(nomeSaque);
+
+                    if (contaSaque != null) {
+
+                        System.out.println("Valor do saque:");
+                        float valorSaque = lerValor();
+
+                        contaSaque.realizarSaque(valorSaque);
+
+                    } else {
+                        System.out.println("Conta não encontrada.");
+                    }
+
+                    break;
+
+                case "3":
+
+                    System.out.println("Nome do titular:");
+                    String nomeConsulta = lerTexto();
+
+                    ContaBancaria contaConsulta = contas.get(nomeConsulta);
+
+                    if (contaConsulta != null) {
+                        contaConsulta.mostrarSaldo();
+                    } else {
+                        System.out.println("Conta não encontrada.");
+                    }
+
+                    break;
+
+                case "4":
+                    System.out.println("Encerrando programa...");
+                    scanner.close();
+                    return;
+
+                default:
+                    System.out.println("Opção inválida.");
+            }
+        }
+    }
+}
